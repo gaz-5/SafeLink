@@ -119,19 +119,6 @@
             field.type = "password";
         }
     }
-
-    function loginUser() {
-        var message = document.getElementById("login-message");
-        message.className = "form-message ok";
-        message.textContent = "Logged in. Opening the home page.";
-
-        setTimeout(goHome, 1200);
-        return false;
-    }
-
-    function goHome() {
-        window.location.href = "index.html";
-    }
 </script>
 
 </body>

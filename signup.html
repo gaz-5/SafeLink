@@ -141,30 +141,6 @@
         document.getElementById("password").type = type;
         document.getElementById("confirm-password").type = type;
     }
-
-    function signupUser() {
-        var password = document.getElementById("password").value;
-        var again = document.getElementById("confirm-password").value;
-        var message = document.getElementById("signup-message");
-
-        if (password.length < 8) {
-            message.className = "form-message error";
-            message.textContent = "The password needs at least 8 characters.";
-        } else if (password != again) {
-            message.className = "form-message error";
-            message.textContent = "The two passwords are not the same.";
-        } else {
-            message.className = "form-message ok";
-            message.textContent = "Account created. Opening the login page.";
-            setTimeout(goLogin, 1200);
-        }
-
-        return false;
-    }
-
-    function goLogin() {
-        window.location.href = "login.html";
-    }
 </script>
 
 </body>
