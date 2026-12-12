@@ -1,47 +1,32 @@
-@model IEnumerable<SafeLink.Models.BlockedLink>
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Account";
+    var cookies = Context.Request.Cookies;
 }
+<div class="container">
+    <h1 class="mt-5">Account Information</h1>
 
-<h1>Index</h1>
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5 class="card-title">Cookie Values</h5>
+            <ul>
+                @foreach (var c in cookies)
+                {
+                    <li>@c.Key : @c.Value</li>
+                }
+            </ul>
+        </div>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Link)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reason)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.OriginLink)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Link)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Reason)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.OriginLink)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5 class="card-title">Session Values</h5>
+            <ul>
+                <li>Session ID: @ViewBag.sessionId</li>
+                <li>Username: @ViewBag.sessionUserName</li>
+                <li>Last search: @(ViewBag.lastSearch ?? "none yet")</li>
+            </ul>
+        </div>
+    </div>
+
+    <a href="@Url.Action("Index", "Home")" class="btn btn-secondary mt-3">Back to Home</a>
+</div>
