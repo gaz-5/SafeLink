@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafeLink checks links, messages and QR codes for scams.">
+    <meta name="keywords" content="link checker, scam, QR code, phishing">
+    <title>SafeLink - Home</title>
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap">
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <style type="text/css">
+        .hero-logo {
+            margin-bottom: 6px;
+        }
+
+        .feature {
+            display: inline-block;
+            vertical-align: top;
+            box-sizing: border-box;
+            width: 31%;
+            margin: 0px 1% 20px 1%;
+            padding: 18px;
+            border: 1px solid #2d3250;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .features {
+            margin-left: -1%;
+            margin-right: -1%;
+        }
+
+        .feature h3 {
+            margin: 0px 0px 6px 0px;
+        }
+
+        .feature p {
+            margin: 0px;
+            font-size: 14px;
+        }
+
+        .light .feature {
+            border-color: #cbd5e1;
+        }
+
+        @media screen and (max-width: 700px) {
+            .feature {
+                width: 98%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<dialog id="welcome-dialog">
+    <div class="dialog-body">
+        <img src="logo.svg" width="64" height="64" alt="SafeLink logo">
+        <h2>Welcome to SafeLink</h2>
+        <p>
+            SafeLink checks a link, a message or a QR code and tells you
+            if it looks safe before you open it.
+        </p>
+        <p>
+            Fake texts and QR codes lead to websites that steal passwords and
+            bank details. Pick what you want to check:
+        </p>
+
+        <input type="button" value="Check a link" class="btn dialog-btn" onclick="chooseFromPopup('url')">
+        <input type="button" value="Check a QR code" class="btn dialog-btn" onclick="chooseFromPopup('qr')">
+
+        <label class="check-label">
+            <input type="checkbox" id="dont-show-again">
+            Don't show this again
+        </label>
+        <input type="button" value="Close" class="btn btn-reset" onclick="closeWelcome()">
+    </div>
+</dialog>
+
+<header class="topbar" id="top">
+    <div class="brand">
+        <img src="logo.svg" width="40" height="40" alt="SafeLink logo" usemap="#logomap">
+        <map name="logomap">
+            <area shape="circle" coords="20,20,19" href="about.html" alt="About SafeLink">
+        </map>
+        <a href="index.html" class="brand-name">SafeLink</a>
+    </div>
+
+    <nav class="main-nav">
+        <ul>
+            <li><a href="index.html" class="current">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="#how-it-works">Guide</a>
+                <ul>
+                    <li><a href="#how-it-works">How it works</a></li>
+                    <li><a href="#spot-fake">Spot a fake link</a></li>
+                    <li><a href="#tips">Safety tip</a></li>
+                </ul>
+            </li>
+            <li><a href="/BlockedLinks">Blocked Links</a></li>
+            <li><a href="/BlockedLinks/SearchForm">Search</a></li>
+            <li><a href="/Account">My Account</a></li>
+        </ul>
+    </nav>
+
+    <div class="top-right">
+        <input type="button" value="?" title="Show the welcome window" class="header-btn" onclick="openWelcome()">
+        <input type="button" id="theme-toggle" value="Light mode" class="header-btn" onclick="toggleTheme()">
+        <a href="/Identity/Account/Login" class="login-link">Log in</a>
+        <a href="signup.html" class="pill">Sign up</a>
+    </div>
+</header>
+
+<div class="page">
+
+    <section class="hero" id="checker">
+        <img src="logo.svg" class="hero-logo" width="96" height="96" alt="SafeLink shield">
+        <h1>Check a link before you open it</h1>
+        <p class="hero-text">
+            Paste a link or a message, or upload a QR code picture.
+            SafeLink tells you if it looks safe and shows why.
+        </p>
+
+        <div class="search-box">
+            <div class="tabs">
+                <input type="button" id="tab-url" value="LINK" class="tab tab-on" onclick="chooseCheck('url')">
+                <input type="button" id="tab-msg" value="MESSAGE" class="tab" onclick="chooseCheck('msg')">
+                <input type="button" id="tab-qr" value="QR CODE" class="tab" onclick="chooseCheck('qr')">
+            </div>
+
+            <div id="panel-url" class="panel on">
+                <form action="#" method="get" onsubmit="return checkLink()">
+                    <label for="url-input">Web address</label>
+                    <input type="text" id="url-input" name="url" class="field"
+                           placeholder="https://example.com" autocomplete="off" required>
+                    <div class="center">
+                        <input type="submit" value="Check link" class="btn">
+                        <input type="reset" value="Clear" class="btn btn-reset">
+                    </div>
+                </form>
+            </div>
+
+            <div id="panel-msg" class="panel">
+                <form action="#" method="get" onsubmit="return checkMessage()">
+                    <label for="msg-input">Text message or email</label>
+                    <textarea id="msg-input" name="message" class="field" rows="5" cols="40"
+                              placeholder="Paste the whole message here" required></textarea>
+                    <div class="center">
+                        <input type="submit" value="Check message" class="btn">
+                        <input type="reset" value="Clear" class="btn btn-reset">
+                    </div>
+                </form>
+            </div>
+
+            <div id="panel-qr" class="panel">
+                <form action="#" method="post" enctype="multipart/form-data" onsubmit="return checkQR()">
+                    <label for="qr-file">QR code picture</label>
+                    <input type="file" id="qr-file" name="qr-image" class="field" accept="image/*">
+                    <div class="center">
+                        <input type="submit" value="Check QR code" class="btn">
+                    </div>
+                </form>
+            </div>
+
+            <section class="card result" id="result">
+                <h2 id="result-title"></h2>
+                <p id="result-site"></p>
+                <ul id="result-list"></ul>
+                <p class="note">No tool is 100% accurate. If you are unsure, don't enter any passwords.</p>
+            </section>
+        </div>
+
+        <p class="fine">Don't paste personal information. A rating is a guide, not a guarantee.</p>
+
+        <p class="infobar">
+            Want to know what we look for? Read <a href="#how-it-works">how it works</a>
+            or the <a href="about.html">about page</a>.
+        </p>
+    </section>
+
+    <section class="features">
+        <div class="feature">
+            <h3>Quick</h3>
+            <p>Get a rating with one click.</p>
+        </div>
+        <div class="feature">
+            <h3>Clear</h3>
+            <p>Every rating comes with reasons.</p>
+        </div>
+        <div class="feature">
+            <h3>Free</h3>
+            <p>Nothing to pay or install.</p>
+        </div>
+    </section>
+
+    <section class="card" id="how-it-works">
+        <h2>How it works</h2>
+        <ol>
+            <li>Choose <strong>Link</strong>, <strong>Message</strong> or <strong>QR code</strong>.</li>
+            <li>Paste the text or upload the picture.</li>
+            <li>Press the check button and read the rating.</li>
+            <li>Open the link only if the rating says it is safe.</li>
+        </ol>
+    </section>
+
+    <section class="card" id="spot-fake">
+        <h2>Spot a fake link</h2>
+        <p>These are the signs we look for. You can look for them yourself too.</p>
+
+        <table>
+            <caption>Safe links compared with suspicious links</caption>
+            <thead>
+                <tr>
+                    <th>Sign</th>
+                    <th>Usually safe</th>
+                    <th>Suspicious</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Start of the link</th>
+                    <td>https://</td>
+                    <td>http:// (no lock)</td>
+                </tr>
+                <tr>
+                    <th>Website name</th>
+                    <td>shop.example.com</td>
+                    <td>192.168.4.20</td>
+                </tr>
+                <tr>
+                    <th>Short links</th>
+                    <td>Full address is visible</td>
+                    <td>bit.ly/xyz (address is hidden)</td>
+                </tr>
+                <tr>
+                    <th>Message tone</th>
+                    <td>Calm and clear</td>
+                    <td>"Urgent! Verify now"</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3">When in doubt, don't click.</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
+    <aside id="tips">
+        <strong>Tip:</strong> never type a password on a website you opened from a message.
+        <a href="#top" style="margin-left: 10px;">Back to top</a>
+    </aside>
+
+</div>
+
+<footer>
+    <div class="foot-cols">
+        <div class="foot-col">
+            <h4>SafeLink</h4>
+            <ul>
+                <li><a href="about.html">About</a></li>
+                <li><a href="https://github.com/gaz-5/SafeLink">GitHub</a></li>
+            </ul>
+        </div>
+        <div class="foot-col">
+            <h4>Tools</h4>
+            <ul>
+                <li><a href="#checker">Check a link</a></li>
+                <li><a href="#checker">Check a message</a></li>
+                <li><a href="#checker">Check a QR code</a></li>
+            </ul>
+        </div>
+        <div class="foot-col">
+            <h4>Guide</h4>
+            <ul>
+                <li><a href="#how-it-works">How it works</a></li>
+                <li><a href="#spot-fake">Spot a fake link</a></li>
+            </ul>
+        </div>
+        <div class="foot-col">
+            <h4>Account</h4>
+            <ul>
+                <li><a href="login.html">Log in</a></li>
+                <li><a href="signup.html">Sign up</a></li>
+            </ul>
+        </div>
+    </div>
+    <p class="copy">&copy; 2026 SafeLink Project</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
